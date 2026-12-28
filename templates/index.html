@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reels Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f5f7; margin: 0; padding: 20px; color: #222; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .box { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .box h2 { margin-top: 0; font-size: 20px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; }
+        .card p { margin: 0; color: #666; }
+        .card h2 { margin: 8px 0 0; }
+        .findings { border-left: 5px solid #36a2eb; line-height: 1.7; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>My Reels Dashboard</h1>
+
+    <div class="cards">
+        {% for label, value in stats.items() %}
+        <div class="card">
+            <p>{{ label }}</p>
+            <h2>{{ value }}</h2>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="box findings">
+        <h2>Kya mila (25 Dec 2026 tak ka data)</h2>
+        <ul>
+            <li>Nov-Dec mein dating reels ka median 1,760 hai, mindset ka 430.</li>
+            <li>Median views October ke 132 se November mein 1,600 hue, December (1,668) mein lagbhag wahi rahe.</li>
+            <li>Zyada views ka matlab zyada share nahi: 5,601 views wali reel ka share rate 29.1 hai, sabse badi reel ka 10.6.</li>
+        </ul>
+        <p><b>Agla test:</b> agli 10 reels dating topic pe, zyada share wale ideas ke saath.</p>
+    </div>
+
+    <div class="box">
+        <h2>Month wise median views</h2>
+        <canvas id="monthChart"></canvas>
+    </div>
+
+    <div class="box">
+        <h2>Posting time wise median views</h2>
+        <canvas id="slotChart"></canvas>
+    </div>
+
+    <div class="box">
+        <h2>Dating vs Mindset (Nov-Dec)</h2>
+        <canvas id="topicChart"></canvas>
+    </div>
+
+    <div class="box table-wrap">
+        <h2>Top 10 Reels</h2>
+        <table>
+            <tr>
+                <th>Title</th><th>Date</th><th>Views</th>
+                <th>Share rate</th><th>Save rate</th><th>Link</th>
+            </tr>
+            {% for r in top %}
+            <tr>
+                <td>{{ r.title }}</td>
+                <td>{{ r.time.strftime("%d %b, %I:%M %p") }}</td>
+                <td>{{ "{:,}".format(r.views) }}</td>
+                <td>{{ r.share_rate }}</td>
+                <td>{{ r.save_rate }}</td>
+                <td><a href="{{ r.link }}" target="_blank">watch</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const charts = {{ charts | tojson }};
+
+    function barChart(id, labels, values) {
+        new Chart(document.getElementById(id), {
+            type: "bar",
+            data: { labels: labels, datasets: [{ label: "Median views", data: values }] }
+        });
+    }
+
+    barChart("monthChart", charts.month_labels, charts.month_values);
+    barChart("slotChart", charts.slot_labels, charts.slot_values);
+    barChart("topicChart", charts.topic_labels, charts.topic_values);
+</script>
+</body>
+</html>
